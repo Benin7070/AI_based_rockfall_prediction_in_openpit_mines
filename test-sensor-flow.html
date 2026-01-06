@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sensor Data Flow Test</title>
+</head>
+<body>
+    <h1>Sensor Data Flow Test</h1>
+    <div id="output"></div>
+    
+    <script>
+        const output = document.getElementById('output');
+        
+        async function testSensorData() {
+            try {
+                // Test environmental data
+                const envResponse = await fetch('http://localhost:3001/api/data');
+                const envData = await envResponse.json();
+                
+                output.innerHTML += `<h3>Environmental Data:</h3><pre>${JSON.stringify(envData, null, 2)}</pre>`;
+                
+                // Test radar data
+                const radarResponse = await fetch('http://localhost:3001/api/radar');
+                const radarData = await radarResponse.json();
+                
+                output.innerHTML += `<h3>Radar Data:</h3><pre>${JSON.stringify(radarData, null, 2)}</pre>`;
+                
+            } catch (error) {
+                output.innerHTML += `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Test immediately and then every 2 seconds
+        testSensorData();
+        setInterval(testSensorData, 2000);
+    </script>
+</body>
+</html>

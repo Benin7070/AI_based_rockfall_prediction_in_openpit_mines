@@ -1,0 +1,195 @@
+================================================================================
+GPU INSTALLATION - STEP BY STEP (Windows)
+================================================================================
+
+STEP 1: CHECK IF YOU HAVE NVIDIA GPU
+-------------------------------------
+Open Command Prompt and run:
+    nvidia-smi
+
+If this works → You have NVIDIA GPU, continue to Step 2
+If this fails → Install NVIDIA driver first:
+    1. Go to: https://www.nvidia.com/Download/index.aspx
+    2. Select your GPU model
+    3. Download and install driver
+    4. Restart computer
+    5. Try nvidia-smi again
+
+
+STEP 2: INSTALL CUDA TOOLKIT 11.2
+----------------------------------
+1. Download CUDA 11.2:
+   https://developer.nvidia.com/cuda-11.2.0-download-archive
+   
+2. Select:
+   - Operating System: Windows
+   - Architecture: x86_64
+   - Version: 10
+   - Installer Type: exe (local)
+
+3. Download file (~3 GB)
+
+4. Run installer:
+   - Choose "Express Installation"
+   - Wait 10-15 minutes
+
+5. Verify installation:
+   Open Command Prompt:
+       nvcc --version
+   
+   Should show: "Cuda compilation tools, release 11.2"
+
+
+STEP 3: INSTALL cuDNN 8.1
+--------------------------
+1. Create account (free):
+   https://developer.nvidia.com/cudnn
+
+2. Download cuDNN 8.1 for CUDA 11.2:
+   - Click "Download cuDNN"
+   - Select: cuDNN v8.1.x for CUDA 11.2
+   - Download: "cuDNN Library for Windows (x86)"
+
+3. Extract ZIP file
+   You'll see folders: bin, include, lib
+
+4. Copy files to CUDA directory:
+   
+   Default CUDA location:
+   C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2
+   
+   Copy these files:
+   
+   FROM: cudnn-11.2-windows-x64-v8.1.x.x\bin\*.dll
+   TO:   C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2\bin
+   
+   FROM: cudnn-11.2-windows-x64-v8.1.x.x\include\*.h
+   TO:   C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2\include
+   
+   FROM: cudnn-11.2-windows-x64-v8.1.x.x\lib\x64\*.lib
+   TO:   C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2\lib\x64
+
+
+STEP 4: SET ENVIRONMENT VARIABLES
+----------------------------------
+1. Press Win + R
+2. Type: sysdm.cpl
+3. Click "Environment Variables"
+4. Under "System variables", find "Path"
+5. Click "Edit"
+6. Add these if not present:
+   C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2\bin
+   C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2\libnvvp
+
+7. Click OK
+8. RESTART YOUR COMPUTER (important!)
+
+
+STEP 5: INSTALL TENSORFLOW
+---------------------------
+1. Open Command Prompt
+
+2. Create virtual environment (recommended):
+   python -m venv tf_gpu_env
+   tf_gpu_env\Scripts\activate
+
+3. Install TensorFlow:
+   pip install tensorflow==2.10.0
+
+4. Install other packages:
+   pip install numpy pandas matplotlib pillow scikit-learn
+
+
+STEP 6: VERIFY INSTALLATION
+----------------------------
+Run the diagnostic tool:
+    python diagnose_gpu.py
+
+Or check manually:
+    python check_gpu.py
+
+Expected output:
+    ✓ Found 1 GPU(s)
+    ✓ GPU memory growth enabled
+    ✓ Training will use GPU
+
+
+STEP 7: START TRAINING
+-----------------------
+    python train_unet.py
+
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Problem: "Could not load dynamic library 'cudart64_110.dll'"
+Solution: CUDA not installed or not in PATH
+    → Reinstall CUDA Toolkit
+    → Check PATH environment variable
+    → Restart computer
+
+Problem: "Could not load dynamic library 'cudnn64_8.dll'"
+Solution: cuDNN not installed correctly
+    → Re-copy cuDNN files to CUDA directory
+    → Make sure you copied to correct CUDA version folder
+    → Restart computer
+
+Problem: GPU not detected
+Solution: Run diagnostics
+    → python diagnose_gpu.py
+    → Follow the recommendations
+
+Problem: Out of memory
+Solution: Reduce batch size
+    → Edit train_unet.py
+    → Change BATCH_SIZE = 16 to BATCH_SIZE = 8 or 4
+
+
+================================================================================
+ALTERNATIVE: GOOGLE COLAB (EASIEST)
+================================================================================
+
+If GPU setup is too complex, use Google Colab (free GPU):
+
+1. Go to: https://colab.research.google.com/
+2. Runtime → Change runtime type → GPU
+3. Upload your files
+4. Run training
+
+See COLAB_SETUP.md for detailed instructions.
+
+
+================================================================================
+QUICK REFERENCE
+================================================================================
+
+Check NVIDIA driver:     nvidia-smi
+Check CUDA:              nvcc --version
+Check GPU in Python:     python check_gpu.py
+Full diagnostics:        python diagnose_gpu.py
+Train model:             python train_unet.py
+
+
+================================================================================
+INSTALLATION TIME
+================================================================================
+
+NVIDIA Driver:    5 minutes
+CUDA Toolkit:     15 minutes
+cuDNN:            5 minutes
+TensorFlow:       2 minutes
+Total:            ~30 minutes
+
+
+================================================================================
+NEED HELP?
+================================================================================
+
+1. Run: python diagnose_gpu.py
+2. See: GPU_SETUP_GUIDE.md (detailed guide)
+3. See: COLAB_SETUP.md (alternative with free GPU)
+4. See: QUICK_START.md (quick reference)
+
+
+================================================================================

@@ -1,0 +1,77 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Database
+*.db
+*.sqlite
+
+# Electron packaging
+out/
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.zip
+*.tar.gz
+
+# Code signing certificates (NEVER COMMIT THESE!)
+*.pfx
+*.p12
+*.pem
+*.cer
+*.crt
+*.key
+certificate.*
+
+# macOS specific
+*.icns
+icon.iconset/
+
+# Build resources (keep placeholder, ignore actual icons)
+# assets/icon.ico
+# assets/icon.icns
+# assets/icon.png
+
+# Kiro editor
+.kiro/
+
+# Large ML Models (exceed GitHub 100MB limit)
+*.h5
+*.joblib
+*.zip
+
+# ML Generated Artifacts & Datasets
+__pycache__/
+rock_fall_a_start/*.png
+rock_fall_a_start/*.csv
+crack_probability/predictions/
+crack_probability/tf_gpu_env/
+crack_probability/Cleaned Images/
+crack_probability/Original Images/
+crack_probability/Edge Masks/
+crack_probability/training_log.csv
+crack_probability/*.html
+

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ESP32 Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+        button { padding: 8px 16px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>ESP32 Connection Test</h1>
+    
+    <div>
+        <label>ESP32 IP Address:</label>
+        <input type="text" id="ipAddress" placeholder="192.168.1.100" value="192.168.1.100">
+        <button onclick="testConnection()">Test Connection</button>
+    </div>
+    
+    <div id="results"></div>
+    
+    <script>
+        async function testConnection() {
+            const ip = document.getElementById('ipAddress').value;
+            const results = document.getElementById('results');
+            results.innerHTML = '<div class="info">Testing connection...</div>';
+            
+            try {
+                // Test environmental data endpoint
+                const envUrl = `http://${ip}/api/data`;
+                console.log('Testing:', envUrl);
+                
+                const response = await fetch(envUrl, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `
+                        <div class="success">✅ ESP32 Connected Successfully!</div>
+                        <div class="info">
+                            <strong>URL:</strong> ${envUrl}<br>
+                            <strong>Status:</strong> ${response.status}<br>
+                            <strong>Data:</strong><br>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    results.innerHTML = `
+                        <div class="error">❌ ESP32 responded with error</div>
+                        <div class="info">
+                            <strong>URL:</strong> ${envUrl}<br>
+                            <strong>Status:</strong> ${response.status}<br>
+                            <strong>Response:</strong> ${await response.text()}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                results.innerHTML = `
+                    <div class="error">❌ Connection Failed</div>
+                    <div class="info">
+                        <strong>URL:</strong> http://${ip}/api/data<br>
+                        <strong>Error:</strong> ${error.message}<br>
+                        <strong>Possible causes:</strong><br>
+                        • ESP32 is not powered on<br>
+                        • Wrong IP address<br>
+                        • ESP32 not connected to WiFi<br>
+                        • Firewall blocking connection<br>
+                        • ESP32 firmware not running web server
+                    </div>
+                `;
+            }
+        }
+        
+        // Auto-test common IPs
+        window.onload = () => {
+            const commonIPs = ['192.168.1.100', '192.168.4.1', '10.0.0.100'];
+            console.log('Common ESP32 IPs to try:', commonIPs);
+        };
+    </script>
+</body>
+</html>

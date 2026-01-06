@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Dual Module Rock Fall Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dual-config {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .module-config {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+        }
+
+        .module-config.environmental {
+            border-color: #00ff88;
+        }
+
+        .module-config.radar {
+            border-color: #ff8800;
+        }
+
+        .connection-status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .status-connected {
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid #00ff00;
+        }
+
+        .status-disconnected {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+        }
+
+        .status-connecting {
+            background: rgba(255, 255, 0, 0.2);
+            border: 2px solid #ffff00;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn.environmental {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+        }
+
+        .btn.radar {
+            background: linear-gradient(45deg, #ff8800, #cc6600);
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: #00ffff;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .data-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .data-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .data-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ffff;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+
+        .data-value.updated {
+            color: #00ff00;
+            transform: scale(1.05);
+        }
+
+        .data-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .motion-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffeb3b;
+            transition: all 0.3s ease;
+        }
+
+        .motion-value.updated {
+            color: #00ff00;
+            transform: scale(1.1);
+        }
+
+        .radar-visual {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .radar-display {
+            width: 250px;
+            height: 125px;
+            margin: 0 auto;
+            position: relative;
+            border: 2px solid #ff8800;
+            border-radius: 125px 125px 0 0;
+            background: radial-gradient(circle at bottom, rgba(255,136,0,0.1) 0%, transparent 70%);
+        }
+
+        .radar-sweep {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            height: 125px;
+            background: #00ff00;
+            transform-origin: bottom;
+            transition: transform 0.3s ease;
+        }
+
+        .rain-status {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .rain-dry { background: rgba(255, 193, 7, 0.2); border: 2px solid #ffc107; }
+        .rain-light { background: rgba(0, 123, 255, 0.2); border: 2px solid #007bff; }
+        .rain-moderate { background: rgba(0, 123, 255, 0.4); border: 2px solid #0056b3; }
+        .rain-heavy { background: rgba(220, 53, 69, 0.3); border: 2px solid #dc3545; }
+
+        .update-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff0000;
+            margin-left: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .update-indicator.active {
+            background: #00ff00;
+            box-shadow: 0 0 8px #00ff00;
+        }
+
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dual-config {
+                grid-template-columns: 1fr;
+            }
+            .data-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌡️📡 ESP32 Dual Module Rock Fall Detection</h1>
+            <p>Environmental Module + Radar Module (Separate ESP32s)</p>
+        </div>
+
+        <div class="dual-config">
+            <!-- Environmental Module Configuration -->
+            <div class="module-config environmental">
+                <h3>🌡️ Environmental Module</h3>
+                <div id="envConnectionStatus" class="connection-status status-disconnected">
+                    Disconnected
+                    <span id="envUpdateIndicator" class="update-indicator"></span>
+                </div>
+                <div class="input-group">
+                    <label for="envIP">Environmental ESP32 IP:</label>
+                    <input type="text" id="envIP" placeholder="e.g., 192.168.1.100" value="">
+                </div>
+                <button class="btn environmental" onclick="connectToEnvironmental()">Connect Environmental</button>
+            </div>
+
+            <!-- Radar Module Configuration -->
+            <div class="module-config radar">
+                <h3>📡 Radar Module</h3>
+                <div id="radarConnectionStatus" class="connection-status status-disconnected">
+                    Disconnected
+                    <span id="radarUpdateIndicator" class="update-indicator"></span>
+                </div>
+                <div class="input-group">
+                    <label for="radarIP">Radar ESP32 IP:</label>
+                    <input type="text" id="radarIP" placeholder="e.g., 192.168.1.101" value="">
+                </div>
+                <button class="btn radar" onclick="connectToRadar()">Connect Radar</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🌡️ Environmental Sensors</h2>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-value" id="temperature">--</div>
+                    <div class="data-label">Temperature (°C)</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="pressure">--</div>
+                    <div class="data-label">Pressure (hPa)</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="soilMoisture">--</div>
+                    <div class="data-label">Soil Moisture (%)</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="envWifiSignal">--</div>
+                    <div class="data-label">Env WiFi (dBm)</div>
+                </div>
+            </div>
+
+            <h3>🏃‍♂️ Motion Sensors</h3>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="motion-value" id="accelX">--</div>
+                    <div class="data-label">Accel X (g)</div>
+                </div>
+                <div class="data-item">
+                    <div class="motion-value" id="accelY">--</div>
+                    <div class="data-label">Accel Y (g)</div>
+                </div>
+                <div class="data-item">
+                    <div class="motion-value" id="accelZ">--</div>
+                    <div class="data-label">Accel Z (g)</div>
+                </div>
+                <div class="data-item">
+                    <div class="motion-value" id="gyroTotal">--</div>
+                    <div class="data-label">Gyro Total (°/s)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📡 Radar Detection System</h2>
+            <div class="radar-visual">
+                <div class="radar-display">
+                    <div class="radar-sweep" id="radarSweep"></div>
+                </div>
+                <p>Scanning: <span id="radarAngle">--</span>° | Distance: <span id="radarDistance">--</span> cm</p>
+            </div>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-value" id="radarStatus">--</div>
+                    <div class="data-label">Scanning Status</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="objectDetected">--</div>
+                    <div class="data-label">Object Detection</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="radarRange">--</div>
+                    <div class="data-label">Detection Range</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="radarWifiSignal">--</div>
+                    <div class="data-label">Radar WiFi (dBm)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🌧️ Rain Detection</h2>
+            <div id="rainStatusDisplay" class="rain-status rain-dry">
+                ☀️ Checking weather conditions...
+            </div>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-value" id="rainPercent">--</div>
+                    <div class="data-label">Wetness (%)</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="rainRaw">--</div>
+                    <div class="data-label">Raw Value</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="weatherStatus">--</div>
+                    <div class="data-label">Weather Status</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" id="systemUptime">--</div>
+                    <div class="data-label">System Uptime</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⚙️ System Controls</h2>
+            <button class="btn" onclick="exportData()">📊 Export All Data</button>
+            <button class="btn" onclick="toggleAutoRefresh()">🔄 Toggle Auto-Refresh</button>
+            <button class="btn" onclick="connectBothModules()">🔗 Connect Both Modules</button>
+        </div>
+
+        <div class="log" id="logOutput">
+            <strong>System Log:</strong><br>
+            Ready to connect to ESP32 modules...<br>
+        </div>
+    </div>
+
+    <script>
+        // Connection variables
+        let envIP = localStorage.getItem('envIP') || '';
+        let radarIP = localStorage.getItem('radarIP') || '';
+        let envConnected = false;
+        let radarConnected = false;
+        let autoRefresh = true;
+        let envRefreshInterval = null;
+        let radarRefreshInterval = null;
+        let environmentalData = {};
+        let radarData = {};
+
+        // Set saved IPs on page load
+        if (envIP) document.getElementById('envIP').value = envIP;
+        if (radarIP) document.getElementById('radarIP').value = radarIP;
+
+        function log(message) {
+            const logOutput = document.getElementById('logOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            logOutput.innerHTML += `[${timestamp}] ${message}<br>`;
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        function updateConnectionStatus(module, connected) {
+            const statusElement = document.getElementById(`${module}ConnectionStatus`);
+            if (connected) {
+                statusElement.textContent = 'Connected';
+                statusElement.className = 'connection-status status-connected';
+            } else {
+                statusElement.textContent = 'Disconnected';
+                statusElement.className = 'connection-status status-disconnected';
+            }
+            
+            if (module === 'env') envConnected = connected;
+            if (module === 'radar') radarConnected = connected;
+        }
+
+        function connectToEnvironmental() {
+            envIP = document.getElementById('envIP').value.trim();
+            if (!envIP) {
+                alert('Please enter Environmental ESP32 IP address');
+                return;
+            }
+
+            localStorage.setItem('envIP', envIP);
+            log(`Connecting to Environmental module at ${envIP}...`);
+
+            fetch(`http://${envIP}/api/system`)
+                .then(response => response.json())
+                .then(data => {
+                    log('Environmental module connected!');
+                    updateConnectionStatus('env', true);
+                    startEnvironmentalRefresh();
+                })
+                .catch(error => {
+                    log(`Environmental connection failed: ${error.message}`);
+                    updateConnectionStatus('env', false);
+                });
+        }
+
+        function connectToRadar() {
+            radarIP = document.getElementById('radarIP').value.trim();
+            if (!radarIP) {
+                alert('Please enter Radar ESP32 IP address');
+                return;
+            }
+
+            localStorage.setItem('radarIP', radarIP);
+            log(`Connecting to Radar module at ${radarIP}...`);
+
+            fetch(`http://${radarIP}/api/system`)
+                .then(response => response.json())
+                .then(data => {
+                    log('Radar module connected!');
+                    updateConnectionStatus('radar', true);
+                    startRadarRefresh();
+                })
+                .catch(error => {
+                    log(`Radar connection failed: ${error.message}`);
+                    updateConnectionStatus('radar', false);
+                });
+        }
+
+        function connectBothModules() {
+            connectToEnvironmental();
+            setTimeout(() => connectToRadar(), 1000);
+        }
+
+        function fetchEnvironmentalData() {
+            if (!envIP) return;
+
+            fetch(`http://${envIP}/api/data`)
+                .then(response => response.json())
+                .then(data => {
+                    environmentalData = data;
+                    updateEnvironmentalDisplay(data);
+                    
+                    // Flash update indicator
+                    const indicator = document.getElementById('envUpdateIndicator');
+                    if (indicator) {
+                        indicator.classList.add('active');
+                        setTimeout(() => indicator.classList.remove('active'), 300);
+                    }
+                    
+                    if (!envConnected) {
+                        updateConnectionStatus('env', true);
+                        log('Environmental connection restored');
+                    }
+                })
+                .catch(error => {
+                    if (envConnected) {
+                        log(`Environmental data fetch failed: ${error.message}`);
+                        updateConnectionStatus('env', false);
+                    }
+                });
+        }
+
+        function fetchRadarData() {
+            if (!radarIP) return;
+
+            fetch(`http://${radarIP}/api/data`)
+                .then(response => response.json())
+                .then(data => {
+                    radarData = data;
+                    updateRadarDisplay(data);
+                    
+                    // Flash update indicator
+                    const indicator = document.getElementById('radarUpdateIndicator');
+                    if (indicator) {
+                        indicator.classList.add('active');
+                        setTimeout(() => indicator.classList.remove('active'), 300);
+                    }
+                    
+                    if (!radarConnected) {
+                        updateConnectionStatus('radar', true);
+                        log('Radar connection restored');
+                    }
+                })
+                .catch(error => {
+                    if (radarConnected) {
+                        log(`Radar data fetch failed: ${error.message}`);
+                        updateConnectionStatus('radar', false);
+                    }
+                });
+        }
+
+        function updateEnvironmentalDisplay(data) {
+            // Environmental data
+            if (data.environmental) {
+                updateValueWithAnimation('temperature', data.environmental.temperature_bmp?.toFixed(1) || '--');
+                updateValueWithAnimation('pressure', data.environmental.pressure?.toFixed(1) || '--');
+                updateValueWithAnimation('soilMoisture', data.environmental.soil_moisture || '--');
+            }
+
+            // Motion data
+            if (data.motion) {
+                const accel = data.motion.accelerometer || [];
+                const gyro = data.motion.gyroscope || [];
+                
+                updateMotionValueWithAnimation('accelX', accel[0]?.toFixed(2) || '--');
+                updateMotionValueWithAnimation('accelY', accel[1]?.toFixed(2) || '--');
+                updateMotionValueWithAnimation('accelZ', accel[2]?.toFixed(2) || '--');
+                
+                if (gyro.length >= 3) {
+                    const total = Math.sqrt(gyro[0]**2 + gyro[1]**2 + gyro[2]**2);
+                    updateMotionValueWithAnimation('gyroTotal', total.toFixed(1));
+                    
+                    const gyroElement = document.getElementById('gyroTotal');
+                    if (gyroElement) {
+                        if (total > 50) {
+                            gyroElement.style.color = '#ff4444';
+                        } else if (total > 20) {
+                            gyroElement.style.color = '#ffaa00';
+                        } else {
+                            gyroElement.style.color = '#ffeb3b';
+                        }
+                    }
+                }
+            }
+
+            // System data
+            updateValueWithAnimation('envWifiSignal', data.wifi_rssi || '--');
+            
+            if (data.uptime) {
+                const hours = Math.floor(data.uptime / 3600000);
+                const minutes = Math.floor((data.uptime % 3600000) / 60000);
+                updateValueWithAnimation('systemUptime', `${hours}h ${minutes}m`);
+            }
+        }
+
+        function updateRadarDisplay(data) {
+            // Radar data
+            if (data.radar) {
+                updateValueWithAnimation('radarAngle', data.radar.current_angle || '--');
+                updateValueWithAnimation('radarStatus', data.radar.scanning ? 'Scanning' : 'Stopped');
+                
+                // Update radar sweep visual
+                const sweepElement = document.getElementById('radarSweep');
+                if (sweepElement && data.radar.current_angle !== undefined) {
+                    const angle = data.radar.current_angle - 90;
+                    sweepElement.style.transform = `rotate(${angle}deg)`;
+                }
+
+                // Current distance
+                if (data.radar.current_distance !== undefined && data.radar.current_distance > 0) {
+                    const distance = data.radar.current_distance;
+                    updateValueWithAnimation('radarDistance', distance.toFixed(1));
+                    
+                    // Object detection logic
+                    if (distance < 30) {
+                        updateValueWithAnimation('objectDetected', 'DETECTED');
+                        updateValueWithAnimation('radarRange', 'VERY CLOSE');
+                    } else if (distance < 50) {
+                        updateValueWithAnimation('objectDetected', 'CLOSE');
+                        updateValueWithAnimation('radarRange', 'CLOSE');
+                    } else if (distance < 100) {
+                        updateValueWithAnimation('objectDetected', 'MEDIUM');
+                        updateValueWithAnimation('radarRange', 'MEDIUM');
+                    } else {
+                        updateValueWithAnimation('objectDetected', 'CLEAR');
+                        updateValueWithAnimation('radarRange', 'FAR');
+                    }
+                } else {
+                    updateValueWithAnimation('radarDistance', '--');
+                    updateValueWithAnimation('objectDetected', 'NO ECHO');
+                    updateValueWithAnimation('radarRange', 'OUT OF RANGE');
+                }
+            }
+
+            // Rain data
+            if (data.rain) {
+                updateValueWithAnimation('rainPercent', data.rain.wetness_percent?.toFixed(0) || '--');
+                updateValueWithAnimation('rainRaw', data.rain.raw_value || '--');
+                
+                const rainPercent = data.rain.wetness_percent || 0;
+                const statusDisplay = document.getElementById('rainStatusDisplay');
+                
+                if (rainPercent > 80) {
+                    statusDisplay.className = 'rain-status rain-heavy';
+                    statusDisplay.textContent = '🌧️🌧️🌧️ HEAVY RAIN DETECTED';
+                    updateValueWithAnimation('weatherStatus', 'HEAVY RAIN');
+                } else if (rainPercent > 50) {
+                    statusDisplay.className = 'rain-status rain-moderate';
+                    statusDisplay.textContent = '🌧️🌧️ MODERATE RAIN';
+                    updateValueWithAnimation('weatherStatus', 'MODERATE RAIN');
+                } else if (rainPercent > 20) {
+                    statusDisplay.className = 'rain-status rain-light';
+                    statusDisplay.textContent = '🌧️ LIGHT RAIN';
+                    updateValueWithAnimation('weatherStatus', 'LIGHT RAIN');
+                } else {
+                    statusDisplay.className = 'rain-status rain-dry';
+                    statusDisplay.textContent = '☀️ DRY CONDITIONS';
+                    updateValueWithAnimation('weatherStatus', 'DRY');
+                }
+            }
+
+            // Radar system data
+            updateValueWithAnimation('radarWifiSignal', data.wifi_rssi || '--');
+        }
+
+        function updateValueWithAnimation(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            if (element && element.textContent !== newValue) {
+                element.classList.add('updated');
+                element.textContent = newValue;
+                setTimeout(() => {
+                    if (element) element.classList.remove('updated');
+                }, 300);
+            }
+        }
+
+        function updateMotionValueWithAnimation(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            if (element && element.textContent !== newValue) {
+                element.classList.add('updated');
+                element.textContent = newValue;
+                setTimeout(() => {
+                    if (element) element.classList.remove('updated');
+                }, 300);
+            }
+        }
+
+        function startEnvironmentalRefresh() {
+            if (envRefreshInterval) clearInterval(envRefreshInterval);
+            if (autoRefresh) {
+                envRefreshInterval = setInterval(fetchEnvironmentalData, 1000);
+                fetchEnvironmentalData();
+            }
+        }
+
+        function startRadarRefresh() {
+            if (radarRefreshInterval) clearInterval(radarRefreshInterval);
+            if (autoRefresh) {
+                radarRefreshInterval = setInterval(fetchRadarData, 500); // Faster for radar
+                fetchRadarData();
+            }
+        }
+
+        function toggleAutoRefresh() {
+            autoRefresh = !autoRefresh;
+            if (autoRefresh) {
+                if (envConnected) startEnvironmentalRefresh();
+                if (radarConnected) startRadarRefresh();
+                log('Auto-refresh enabled');
+            } else {
+                if (envRefreshInterval) clearInterval(envRefreshInterval);
+                if (radarRefreshInterval) clearInterval(radarRefreshInterval);
+                log('Auto-refresh disabled');
+            }
+        }
+
+        function exportData() {
+            const data = {
+                environmental: environmentalData,
+                radar: radarData,
+                timestamp: new Date().toISOString(),
+                system: 'ESP32 Dual Module Rock Fall Detection'
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'esp32_dual_module_data_' + Date.now() + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            log('Data exported successfully');
+        }
+
+        // Auto-connect if IPs are saved
+        if (envIP && radarIP) {
+            setTimeout(() => {
+                connectToEnvironmental();
+                setTimeout(() => connectToRadar(), 2000);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

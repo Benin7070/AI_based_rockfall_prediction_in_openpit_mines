@@ -1,0 +1,48 @@
+# Application Icons
+
+This directory contains application icons for different platforms.
+
+## Required Icons:
+
+### Windows (icon.ico)
+- Multi-resolution ICO file containing: 16x16, 32x32, 48x48, 64x64, 128x128, 256x256
+- Use a tool like ImageMagick or online converter to create from PNG
+
+### macOS (icon.icns)
+- ICNS file containing multiple resolutions
+- Use iconutil or online converter to create from PNG
+- Required sizes: 16x16, 32x32, 64x64, 128x128, 256x256, 512x512, 1024x1024
+
+### Linux (icon.png)
+- PNG file, recommended size: 512x512 or 1024x1024
+- Transparent background recommended
+
+## Creating Icons:
+
+1. Start with a high-resolution PNG (1024x1024 recommended)
+2. Use ImageMagick to convert:
+   ```bash
+   # For Windows ICO
+   convert icon-1024.png -define icon:auto-resize=256,128,64,48,32,16 icon.ico
+   
+   # For macOS ICNS (requires iconutil on macOS)
+   mkdir icon.iconset
+   sips -z 16 16 icon-1024.png --out icon.iconset/icon_16x16.png
+   sips -z 32 32 icon-1024.png --out icon.iconset/icon_16x16@2x.png
+   # ... (repeat for all sizes)
+   iconutil -c icns icon.iconset
+   
+   # For Linux PNG
+   cp icon-1024.png icon.png
+   ```
+
+## Placeholder Icons:
+
+For development, you can use simple colored squares or the default Electron icon.
+For production, create professional icons that represent the Rockfall Prediction System.
+
+Suggested icon design elements:
+- Mountain/rock formation
+- Warning/alert symbol
+- Radar/sensor visualization
+- Mining equipment

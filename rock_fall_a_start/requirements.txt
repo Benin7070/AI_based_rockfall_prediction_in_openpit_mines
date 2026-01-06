@@ -1,0 +1,18 @@
+pandas>=1.5.0
+numpy>=1.21.0
+scikit-learn>=1.1.0
+cuml>=22.10.0
+cudf>=22.10.0
+matplotlib>=3.5.0
+seaborn>=0.11.0
+plotly>=5.10.0
+xgboost>=1.6.0
+lightgbm>=3.3.0
+joblib>=1.1.0
+streamlit>=1.15.0
+shap>=0.41.0
+optuna>=3.0.0
+
+# Note: For GPU acceleration (optional)
+# Install RAPIDS using conda:
+# conda install -c rapidsai -c nvidia -c conda-forge cuml cudf
